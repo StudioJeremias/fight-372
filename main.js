@@ -5,47 +5,6 @@ const link = t => ZAP ? `https://wa.me/${ZAP}?text=${encodeURIComponent(t)}` : I
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
 $$("[data-zap]").forEach(a => { a.href = link(a.dataset.zap); a.target = "_blank"; a.rel = "noopener"; });
-if (!ZAP) $("#pedir").textContent = "Falar no Instagram";
-
-// ---------- combo: os alvos acendem 3, depois 3 e 7, depois 3, 7 e 2
-const COMBO = [3, 7, 2], parede = $("#parede"), alvos = $$(".alvo"), visor = $$(".visor i"), fala = $("#fala"), comecar = $("#comecar");
-let nivel = 0, passo = 0, vez = false, acertou = false, ritmo = 620, rodada = 0;
-const espera = ms => new Promise(r => setTimeout(r, ms));
-const acende = (n, c = "luz", ms = 260) => { const a = alvos[n - 1]; a.classList.remove("luz", "erro"); void a.offsetWidth; a.classList.add(c); clearTimeout(a.t); a.t = setTimeout(() => a.classList.remove(c), ms); };
-const daVez = v => { vez = v; parede.classList.toggle("vez", v); };
-async function mostra(texto) {
-  const eu = ++rodada; daVez(false); passo = 0; fala.textContent = texto; await espera(750);
-  for (const n of COMBO.slice(0, nivel)) { if (eu != rodada) return; acende(n, "luz", ritmo * .6); await espera(ritmo); }
-  if (eu != rodada) return; daVez(true); fala.textContent = nivel == 1 ? "Sua vez: um golpe." : `Sua vez: ${nivel == 2 ? "dois" : "três"} golpes.`;
-}
-function inicia() {
-  if (acertou) ritmo = Math.max(260, ritmo - 140);
-  nivel = 1; parede.classList.remove("fim"); alvos.forEach(a => a.classList.remove("certo")); visor.forEach(i => { i.textContent = "?"; i.className = ""; });
-  comecar.textContent = "Recomeçar"; mostra("Olhe o alvo.");
-  if (innerWidth <= 860) parede.scrollIntoView({ behavior: calmo ? "auto" : "smooth", block: "center" });
-}
-function golpe(n) {
-  if (!vez) return;
-  if (n != COMBO[passo]) { acende(n, "erro", 320); mostra("Não foi esse. Olhe de novo."); return; }
-  acende(n); visor[passo].textContent = n; visor[passo].className = "ok";
-  if (++passo < nivel) return;
-  if (nivel < 3) { nivel++; mostra("Boa. Agora com mais um."); return; }
-  daVez(false); const eu = ++rodada; acertou = true; fala.textContent = "3, 7, 2. Agora você sabe o número da porta."; comecar.textContent = "De novo, mais rápido";
-  setTimeout(() => { if (eu != rodada) return; parede.classList.add("fim"); COMBO.forEach(k => alvos[k - 1].classList.add("certo")); }, 300); pedido();
-}
-comecar.onclick = inicia;
-alvos.forEach((a, i) => a.onclick = () => golpe(i + 1));
-parede.addEventListener("keydown", e => { if (e.key >= "1" && e.key <= "9") golpe(+e.key); });
-
-// ---------- pedido pronto
-const opcoes = $$("#opcoes button");
-function pedido() {
-  const t = opcoes.find(b => b.getAttribute("aria-pressed") == "true").textContent, nome = /^(MMA|Muay|Kick)/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
-  const m = `Olá! ${acertou ? "Acertei o combo 3, 7, 2 no site da Fight 372" : "Vi o site da Fight 372"} e quero treinar ${nome}. Quais são os horários?`;
-  $("#msg").textContent = m; const a = $("#pedir"); a.href = link(m); a.target = "_blank"; a.rel = "noopener";
-}
-opcoes.forEach(b => b.onclick = () => { opcoes.forEach(x => x.setAttribute("aria-pressed", x == b)); pedido(); }); pedido();
-
 // ---------- horário (Wellhub): segunda a sexta 5h30 às 21h, sábado 8h às 12h. ?t=2026-12-28T18:30 simula
 const q = new URLSearchParams(location.search).get("t");
 const ag = q ? new Date(q + "Z") : new Date(new Date().toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).replace(" ", "T") + "Z");
@@ -65,3 +24,7 @@ if (!calmo) $$(".pend").forEach(p => { const vai = e => { if (p.classList.contai
 
 // ---------- entradas, uma vez só
 if (!calmo && "IntersectionObserver" in window) { document.documentElement.classList.add("js"); const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("v"); o.unobserve(e.target); } }), { threshold: .2 }); $$(".cab,.fotos,.ferro,.semana,.casas").forEach(e => o.observe(e)); }
+/* o que tem: os itens entram uma vez */
+;(()=>{const s=document.querySelector(".oq"),g=s&&s.querySelector(".oq__g");if(!g||!("IntersectionObserver" in window))return;s.classList.add("esp");const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();s.classList.remove("esp")}},{threshold:.12});o.observe(g)})();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
